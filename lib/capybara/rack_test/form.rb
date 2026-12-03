@@ -28,7 +28,9 @@ class Capybara::RackTest::Form < Capybara::RackTest::Node
       xpath.where(!xp.attr(:disabled))
     end.to_s
 
-    form_elements = native.xpath(form_elements_xpath).reject { |el| submitter?(el) && (el != button.native) }
+    form_elements = native.xpath(form_elements_xpath).reject do |el|
+      (submitter?(el) && (el != button.native)) || disabled_by_fieldset?(el)
+    end
 
     form_params = form_elements.each_with_object({}.compare_by_identity) do |field, params|
       case field.name
@@ -141,6 +143,10 @@ private
   def add_textarea_param(field, params)
     # merge_param!(params, field['name'], field['_capybara_raw_value'].to_s.gsub(/\r?\n/, "\r\n"))
     params[field['name']] = field['_capybara_raw_value'].to_s.gsub(/\r?\n/, "\r\n")
+  end
+
+  def disabled_by_fieldset?(el)
+    !el.xpath(DISABLED_BY_FIELDSET_XPATH).empty?
   end
 
   def submitter?(el)
