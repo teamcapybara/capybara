@@ -153,6 +153,12 @@ Capybara::SpecHelper.spec '#click_button' do
         expect(results['disabled_select']).to be_nil
         expect(results['disabled_file']).to be_nil
       end
+
+      it 'should not submit fields in a disabled fieldset' do
+        expect(results['disabled_fieldset_child']).to be_nil
+        expect(results['disabled_fieldset_descendant']).to be_nil
+        expect(results['enabled_fieldset_child']).to eq('')
+      end
     end
   end
 
