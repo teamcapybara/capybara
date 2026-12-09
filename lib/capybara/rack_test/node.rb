@@ -242,7 +242,15 @@ private
   def follow_link
     method = self['data-method'] || self['data-turbo-method'] if driver.options[:respect_data_method]
     method ||= :get
-    driver.follow(method, self[:href].to_s)
+    driver.follow(method, self[:href].to_s, **csrf_params(method))
+  end
+
+  # Like rails-ujs and Turbo, send the CSRF token from the page meta tags with non-GET data-method links
+  def csrf_params(method)
+    return {} if method.to_s.casecmp?('get')
+
+    param, token = %w[csrf-param csrf-token].map { |name| native.document.at_css("meta[name='#{name}']")&.[](:content) }
+    param && token ? { param => token } : {}
   end
 
   def click_label
