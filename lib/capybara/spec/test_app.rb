@@ -115,6 +115,22 @@ class TestApp < Sinatra::Base
     'Not deleted'
   end
 
+  get '/with_csrf_meta' do
+    <<~HTML
+      <html>
+        <head>
+          <meta name="csrf-param" content="authenticity_token">
+          <meta name="csrf-token" content="t0k3n">
+        </head>
+        <body><a href="/csrf" data-method="delete">A link with data-method</a></body>
+      </html>
+    HTML
+  end
+
+  delete '/csrf' do
+    "Token: #{params[:authenticity_token]}"
+  end
+
   get '/redirect_back' do
     redirect back
   end

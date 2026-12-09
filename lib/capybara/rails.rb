@@ -10,7 +10,7 @@ end.to_app
 
 Capybara.save_path = Rails.root.join('tmp/capybara')
 
-# Override default rack_test driver to respect data-method attributes.
+# Override default rack_test driver to respect data-method attributes (with the CSRF token, like rails-ujs/Turbo).
 Capybara.register_driver :rack_test do |app|
   Capybara::RackTest::Driver.new(app, respect_data_method: true)
 end

@@ -80,6 +80,13 @@ RSpec.describe Capybara::Session do # rubocop:disable RSpec/MultipleDescribes
         session.click_link 'A link with capitalized data-method'
         expect(session.html).to include('The requested object was deleted')
       end
+
+      it 'should send the CSRF token from the meta tags with data-method' do
+        session.driver.options[:respect_data_method] = true
+        session.visit '/with_csrf_meta'
+        session.click_link 'A link with data-method'
+        expect(session.html).to include('Token: t0k3n')
+      end
     end
 
     describe '#fill_in' do
