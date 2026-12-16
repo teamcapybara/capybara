@@ -28,6 +28,11 @@ RSpec/SpecFilePathSuffix:
 Capybara/FindAllFirst:
   Enabled: false
 
+# The driver specs exercise the finders and element values directly.
+Capybara/RSpec/FindElementValueEq:
+  Exclude:
+    - 'lib/capybara/spec/session/**/*'
+
 Capybara/RSpec/HaveContent:
   Enabled: false
 

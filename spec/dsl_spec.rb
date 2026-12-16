@@ -123,7 +123,7 @@ RSpec.describe Capybara::DSL do
     end
   end
 
-  # rubocop:disable RSpec/InstanceVariable
+  # rubocop:disable-next RSpec/InstanceVariable
   describe '#using_wait_time' do
     before { @previous_wait_time = Capybara.default_max_wait_time }
 
@@ -147,7 +147,6 @@ RSpec.describe Capybara::DSL do
       expect(Capybara.default_max_wait_time).to eq(@previous_wait_time)
     end
   end
-  # rubocop:enable RSpec/InstanceVariable
 
   describe '#app' do
     it 'should be changeable' do

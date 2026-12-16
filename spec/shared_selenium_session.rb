@@ -60,7 +60,7 @@ RSpec.shared_examples 'Capybara::Session' do |session, mode|
       it 'supports a blockless mode' do
         session.visit('/with_js')
         session.click_link('Open alert')
-        session.accept_alert
+        session.accept_alert # rubocop:disable Capybara/ModalMethodWithoutBlock
         expect { session.driver.browser.switch_to.alert }.to raise_error(session.driver.send(:modal_error))
       end
 
@@ -372,7 +372,7 @@ RSpec.shared_examples 'Capybara::Session' do |session, mode|
       end
     end
 
-    # rubocop:disable RSpec/InstanceVariable
+    # rubocop:disable-next RSpec/InstanceVariable
     describe 'Capybara#disable_animation' do
       context 'when set to `true`' do
         before(:context) do # rubocop:disable RSpec/BeforeAfterAll
@@ -509,7 +509,6 @@ RSpec.shared_examples 'Capybara::Session' do |session, mode|
         end
       end
     end
-    # rubocop:enable RSpec/InstanceVariable
 
     describe ':element selector' do
       it 'can find html5 svg elements' do
