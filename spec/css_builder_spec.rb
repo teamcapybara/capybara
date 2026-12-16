@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-# rubocop:disable RSpec/InstanceVariable
+# rubocop:disable-next RSpec/InstanceVariable
 RSpec.describe Capybara::Selector::CSSBuilder do
   let :builder do
     described_class.new(@css)
@@ -98,4 +98,3 @@ RSpec.describe Capybara::Selector::CSSBuilder do
     end
   end
 end
-# rubocop:enable RSpec/InstanceVariable

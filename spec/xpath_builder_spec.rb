@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-# rubocop:disable RSpec/InstanceVariable
+# rubocop:disable-next RSpec/InstanceVariable
 RSpec.describe Capybara::Selector::XPathBuilder do
   let :builder do
     described_class.new(@xpath)
@@ -90,4 +90,3 @@ RSpec.describe Capybara::Selector::XPathBuilder do
     end
   end
 end
-# rubocop:enable RSpec/InstanceVariable

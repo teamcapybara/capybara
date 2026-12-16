@@ -67,6 +67,8 @@ jobs:
     env:
       HEADLESS: true
       BUNDLE_GEMFILE: gemfiles/Gemfile.base-versions
+      # Nokogiri 1.11 is incompatible with the runner's libxml2.
+      BUNDLE_BUILD__NOKOGIRI: "--disable-system-libraries"
 
     strategy:
       # Ensure all jobs are run to completion
@@ -77,10 +79,6 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
-      - name: Install non-ruby dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install libxslt-dev
 
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1

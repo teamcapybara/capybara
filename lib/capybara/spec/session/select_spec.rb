@@ -189,7 +189,7 @@ Capybara::SpecHelper.spec '#select' do
       end
 
       it 'can match option approximately' do
-        @session.select('Fin', from: 'Locale', exact:  false)
+        @session.select('Fin', from: 'Locale', exact: false)
         @session.click_button('awesome')
         expect(extract_results(@session)['locale']).to eq('fi')
       end

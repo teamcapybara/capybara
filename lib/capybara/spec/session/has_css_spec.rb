@@ -203,7 +203,7 @@ Capybara::SpecHelper.spec '#has_css?' do
       expect(@session).to have_css('h2.head', minimum: 5) # edge case
       expect(@session).to have_css('h2', minimum: 3)
       expect(@session).to have_css('h2').at_least(2).times
-      expect(@session).to have_css('p a.doesnotexist', minimum: 0)
+      expect(@session).to have_css('p a.doesnotexist', minimum: 0) # rubocop:disable Capybara/AlwaysTrueCountQuery
     end
 
     it 'should be false when content occurs fewer times than given' do

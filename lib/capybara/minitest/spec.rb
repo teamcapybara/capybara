@@ -227,7 +227,7 @@ module Capybara
       #   infect_an_assertion "refute_#{assertion}", "wont_have_#{assertion}", :reverse
       # end
 
-      # rubocop:disable Style/MultilineBlockChain
+      # rubocop:disable-next Style/MultilineBlockChain
       (%w[text content title current_path
           selector xpath css link button field select table checked_field unchecked_field
           ancestor sibling].flat_map do |assertion|
@@ -254,7 +254,6 @@ module Capybara
           end
         ASSERTION
       end
-      # rubocop:enable Style/MultilineBlockChain
 
       ##
       # @deprecated

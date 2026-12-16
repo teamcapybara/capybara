@@ -43,7 +43,7 @@ desc 'Run basic smoke tests (rack test and rubocop)'
 task rack_smoke: %i[rubocop spec_rack]
 
 YARD::Rake::YardocTask.new do |t|
-  t.files   = ['lib/**/*.rb']
+  t.files = ['lib/**/*.rb']
 end
 
 Cucumber::Rake::Task.new(:cucumber) do |task|

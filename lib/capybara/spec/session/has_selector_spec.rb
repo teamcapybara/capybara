@@ -120,7 +120,7 @@ Capybara::SpecHelper.spec '#has_selector?' do
 
       it 'should warn if text option is a regexp that it is ignoring exact_text' do
         allow(Capybara::Helpers).to receive(:warn)
-        expect(@session).to have_selector(:id, 'h2one', text: /Class Test/, exact_text: true)
+        expect(@session).to have_selector(:id, 'h2one', text: /Class Test/, exact_text: true) # rubocop:disable Capybara/IgnoredQueryOption
         expect(Capybara::Helpers).to have_received(:warn).with(/'exact_text' option is not supported/)
       end
     end
