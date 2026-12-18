@@ -105,11 +105,10 @@ module Capybara
         return false if tag_name == 'template'
 
         if check_ancestors
-          !find_xpath(VISIBILITY_XPATH)
+          !hidden_by_ancestor_or_self?(native)
         else
           # No need for an xpath if only checking the current element
-          !(native.key?('hidden') ||
-            /display:\s?none/.match?(native[:style] || '') ||
+          !(hidden?(native) ||
             %w[script head style].include?(tag_name) ||
             (tag_name == 'dialog' && !native.key?('open')))
         end
@@ -202,6 +201,33 @@ module Capybara
         return nil if option.nil?
 
         option[:value] || option.content
+      end
+
+      def hidden_by_ancestor_or_self?(node)
+        node = node.parent until node.nil? || node.element? || node.document?
+        child = nil
+
+        while node&.element?
+          return true if hidden?(node)
+
+          case node.node_name
+          when 'script', 'head'
+            return true if node.namespace&.prefix.nil?
+          when 'dialog'
+            return true if node.namespace.nil? && !node.key?('open')
+          when 'details'
+            return true if child && node.namespace.nil? && !node.key?('open') &&
+                           !(child.node_name == 'summary' && child.namespace.nil?)
+          end
+
+          child = node
+          node = node.parent
+        end
+        false
+      end
+
+      def hidden?(node)
+        /display:\s?none/.match?(node['style']) || node.key?('hidden')
       end
 
       VISIBILITY_XPATH = XPath.generate do |x|
