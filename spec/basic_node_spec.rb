@@ -136,6 +136,44 @@ RSpec.describe Capybara do
       expect(described_class.string('<td>1</td>')).to have_css('td')
     end
 
+    describe '#visible?' do
+      def expect_visibility_to_match_xpath(document)
+        visibility_xpath = Capybara::Node::Simple.const_get(:VISIBILITY_XPATH)
+        checked_without_xpath = %w[input template]
+
+        document.traverse do |native|
+          next if checked_without_xpath.include?(native.name)
+
+          visible = Capybara::Node::Simple.new(native).visible?
+          expect(visible).to eq(!native.xpath(visibility_xpath)), "expected #{native.path} to match"
+        end
+      end
+
+      [false, true].each do |html5|
+        it "matches VISIBILITY_XPATH for the test views (html5: #{html5})" do
+          skip 'HTML5 parsing is not available' if html5 && !Nokogiri.respond_to?(:HTML5)
+          described_class.use_html5_parsing = html5
+
+          Dir[File.expand_path('../lib/capybara/spec/views/*.erb', __dir__)].each do |view|
+            expect_visibility_to_match_xpath(described_class.HTML(File.read(view).gsub(/<%.*?%>/m, '')))
+          end
+        end
+      end
+
+      it 'matches VISIBILITY_XPATH for edge cases' do
+        expect_visibility_to_match_xpath(Nokogiri::XML(<<~XML))
+          <html xmlns:x="urn:x"><body>
+            <p style="display:  none">two spaces</p><p style="display :none">space before colon</p>
+            <x:script>prefixed script</x:script><x:head>prefixed head</x:head>
+            <x:dialog><p>prefixed dialog</p></x:dialog>
+            <x:details><p>prefixed details</p></x:details>
+            <details><x:summary>prefixed summary</x:summary><summary>summary</summary></details>
+            <section xmlns="urn:d"><script>script</script><dialog><p>dialog</p></dialog></section>
+          </body></html>
+        XML
+      end
+    end
+
     describe '#title' do
       it 'returns the page title' do
         expect(string.title).to eq('simple_node')
