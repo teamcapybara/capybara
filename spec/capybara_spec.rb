@@ -1,8 +1,19 @@
 # frozen_string_literal: true
 
 require 'spec_helper'
+require 'open3'
 
 RSpec.describe Capybara do
+  it 'can be required with in a new process' do
+    lib = File.expand_path('../lib', __dir__)
+
+    %w[capybara capybara/dsl capybara/minitest capybara/rspec].each do |path|
+      output, status = Open3.capture2e(RbConfig.ruby, '-I', lib, '-e', "require '#{path}'")
+
+      expect(status).to be_success, output
+    end
+  end
+
   describe 'default_max_wait_time' do
     before { @previous_default_time = described_class.default_max_wait_time }
 
