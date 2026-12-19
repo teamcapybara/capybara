@@ -131,7 +131,7 @@ module Capybara
       attr_matchers = [XPath.attr(:id) == locator,
                        XPath.attr(:name) == locator,
                        XPath.attr(:placeholder) == locator,
-                       XPath.attr(:id) == XPath.anywhere(:label)[XPath.string.n.is(locator)].attr(:for)].reduce(:|)
+                       XPath.labelledby(XPath.anywhere(:label)[XPath.string.n.is(locator)])].reduce(:|)
       attr_matchers |= XPath.attr(:'aria-label').is(locator) if enable_aria_label
       attr_matchers |= XPath.attr(test_id) == locator if test_id
 

@@ -146,6 +146,7 @@ module Capybara
       def xpath(exact = nil)
         exact = exact? if exact.nil?
         expr = apply_expression_filters(@expression)
+        expr = LabelledbyRenderer.new(exact ? :exact : nil, @resolved_node).render(expr) if find_labels_first?(expr)
         expr = exact ? expr.to_xpath(:exact) : expr.to_s if expr.respond_to?(:to_xpath)
         expr = filtered_expression(expr)
         expr = "(#{expr})[#{xpath_text_conditions}]" if try_text_match_in_expression?
@@ -214,8 +215,18 @@ module Capybara
       def try_text_match_in_expression?
         first_try? &&
           matching_text &&
-          @resolved_node.is_a?(Capybara::Node::Base) &&
+          waiting_driver?
+      end
+
+      def waiting_driver?
+        @resolved_node.is_a?(Capybara::Node::Base) &&
           @resolved_node.session&.driver&.wait?
+      end
+
+      def find_labels_first?(expr)
+        @resolved_node &&
+          !waiting_driver? &&
+          (expr.is_a?(XPath::Expression) || expr.is_a?(XPath::Union))
       end
 
       def first_try?
@@ -623,6 +634,33 @@ module Capybara
         @filter_cache[key][:rect] ||= Rectangle.new(position_cache(key))
       end
 
+      class LabelledbyRenderer < XPath::Renderer
+        def initialize(type, node)
+          super(type)
+          @node = node
+        end
+
+        def labelledby(current, labels)
+          ids = @node.find_xpath(labels).filter_map { |label| label[:for] }.uniq
+          if ids.empty?
+            function('false')
+          else
+            any_of(ids.map { |id| binary_operator('=', attribute(current, 'id'), string_literal(id)) })
+          end
+        end
+
+      private
+
+        def any_of(conditions)
+          if conditions.one?
+            conditions.first
+          else
+            left, right = conditions.each_slice((conditions.size + 1) / 2).to_a
+            binary_operator('or', any_of(left), any_of(right))
+          end
+        end
+      end
+
       class Rectangle
         attr_reader :top, :bottom, :left, :right
 
@@ -755,7 +793,7 @@ module Capybara
         end
       end
 
-      private_constant :Rectangle
+      private_constant :Rectangle, :LabelledbyRenderer
     end
   end
 end
