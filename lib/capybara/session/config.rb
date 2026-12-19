@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require 'delegate'
+require 'uri'
 
 module Capybara
   class SessionConfig
