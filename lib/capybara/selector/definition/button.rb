@@ -56,7 +56,7 @@ Capybara.add_selector(:button, locator_type: [String, Symbol]) do
       XPath.attr(:name).equals(locator),
       XPath.attr(:value).is(locator),
       XPath.attr(:title).is(locator),
-      (XPath.attr(:id) == XPath.anywhere(:label)[XPath.string.n.is(locator)].attr(:for)),
+      XPath.labelledby(XPath.anywhere(:label)[XPath.string.n.is(locator)]),
       (XPath.attr(:'aria-label').is(locator) if config.enable_aria_label),
       (XPath.attr(config.test_id) == locator if config.test_id)
     ].compact.inject(&:|)
