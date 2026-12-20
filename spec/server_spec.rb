@@ -74,6 +74,25 @@ RSpec.describe Capybara::Server do
     end
   end
 
+  it 'chooses another port if the selected port is taken before boot' do
+    app = proc { |_env| [200, {}, ['Hello Server!']] }
+    server = described_class.new(app)
+    other = described_class.new(proc { |_env| [200, {}, ['Other']] }, port: server.port).boot
+
+    server.boot
+
+    expect(server.port).not_to eq(other.port)
+    expect(Net::HTTP.get(URI(server.base_url))).to eq('Hello Server!')
+    expect(described_class.new(app).port).to eq(server.port)
+  end
+
+  it 'does not change an explicitly requested port when it is in use' do
+    other = described_class.new(proc { |_env| [200, {}, ['Other']] }).boot
+    server = described_class.new(proc { |_env| [200, {}, ['Hello Server!']] }, port: other.port)
+
+    expect { server.boot }.to raise_error(Errno::EADDRINUSE)
+  end
+
   it 'should handle that getting available ports fails randomly' do
     # Use a port to force a EADDRINUSE error to be generated
     server = TCPServer.new('0.0.0.0', 0)
