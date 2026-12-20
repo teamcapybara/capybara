@@ -34,6 +34,7 @@ module Capybara
       @reportable_errors = deprecated_options[2] || reportable_errors
       @port = deprecated_options[0] || port
       @port ||= Capybara::Server.ports[port_key]
+      @retry_port = @port.nil?
       @port ||= find_available_port(host)
       @checker = Checker.new(@host, @port)
     end
@@ -71,10 +72,16 @@ module Capybara
 
     def boot
       unless responsive?
-        Capybara::Server.ports[port_key] = port
-
         @server_thread = Thread.new do
           Capybara.server.call(middleware, port, host)
+        rescue Errno::EADDRINUSE
+          # Another process can claim a freshly selected port before the server binds.
+          raise unless @retry_port
+
+          @retry_port = false
+          @port = find_available_port(host)
+          @checker = Checker.new(host, port)
+          retry
         end
 
         timer = Capybara::Helpers.timer(expire_in: 60)
@@ -83,9 +90,12 @@ module Capybara
 
           @server_thread.join(0.1)
         end
+        Capybara::Server.ports[port_key] = port
       end
 
       self
+    ensure
+      @retry_port = false
     end
 
     def base_url
