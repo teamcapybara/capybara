@@ -156,6 +156,14 @@ protected
     end
   end
 
+  def form
+    if native[:form]
+      native.xpath("//form[@id='#{native[:form]}']")
+    else
+      native.ancestors('form')
+    end.first
+  end
+
 private
 
   def stale_check
@@ -179,17 +187,9 @@ private
     native[:type]
   end
 
-  def form
-    if native[:form]
-      native.xpath("//form[@id='#{native[:form]}']")
-    else
-      native.ancestors('form')
-    end.first
-  end
-
   def set_radio(_value) # rubocop:disable Naming/AccessorMethodName
     other_radios_xpath = XPath.generate { |xp| xp.anywhere(:input)[xp.attr(:name) == self[:name]] }.to_s
-    driver.dom.xpath(other_radios_xpath).each { |node| node.remove_attribute('checked') }
+    find_xpath(other_radios_xpath).each { |node| node.native.remove_attribute('checked') if node.form == form }
     native['checked'] = 'checked'
   end
 

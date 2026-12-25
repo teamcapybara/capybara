@@ -137,6 +137,24 @@ RSpec.describe Capybara::Session do # rubocop:disable RSpec/MultipleDescribes
           expect(session).to have_unchecked_field('gender_male')
         end
 
+        it 'should not uncheck radios with the same name in other forms' do
+          app = lambda do |_env|
+            [200, { 'content-type' => 'text/html' }, [<<~HTML]]
+              <form id="one">
+                <label><input type="radio" name="size" value="s">Small</label>
+              </form>
+              <form><label><input type="radio" name="size" value="m" checked>Medium</label></form>
+              <label><input type="radio" name="size" value="l" checked form="one">Large</label>
+            HTML
+          end
+          session = described_class.new(:rack_test, app)
+          session.visit('/')
+          session.find(:label, 'Small').click
+          expect(session).to have_checked_field('Small')
+          expect(session).to have_checked_field('Medium')
+          expect(session).to have_unchecked_field('Large')
+        end
+
         it 'should rewrite the forms action query for get submission' do
           session.visit('/form')
           session.click_button('mediocre')
